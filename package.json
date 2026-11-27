@@ -1,0 +1,14 @@
+{
+  "name": "tic-tac-toe-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Root workspace scripts for Multiplayer Tic-Tac-Toe",
+  "scripts": {
+    "install:all": "npm --prefix shared install && npm --prefix backend install && npm --prefix frontend install",
+    "build": "npm --prefix shared run build && npm --prefix backend run build && npm --prefix frontend run build",
+    "typecheck": "npm --prefix shared run typecheck && npm --prefix backend run typecheck && npm --prefix frontend run build",
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "dev": "node -e \"const { spawn } = require('child_process'); const run = (name, cmd, args) => { const p = spawn(cmd, args, { stdio: 'inherit', shell: true }); p.on('exit', c => process.exitCode = c || 0); return p; }; run('backend', 'npm', ['--prefix', 'backend', 'run', 'dev']); run('frontend', 'npm', ['--prefix', 'frontend', 'run', 'dev']);\""
+  }
+}

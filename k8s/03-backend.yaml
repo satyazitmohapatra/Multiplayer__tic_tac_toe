@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: tictactoe-backend
+  namespace: tic-tac-toe
+  labels:
+    app: tictactoe-backend
+    app.kubernetes.io/name: tictactoe-backend
+    app.kubernetes.io/component: backend
+    app.kubernetes.io/part-of: tic-tac-toe-platform
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: tictactoe-backend
+  template:
+    metadata:
+      labels:
+        app: tictactoe-backend
+        app.kubernetes.io/name: tictactoe-backend
+        app.kubernetes.io/component: backend
+    spec:
+      containers:
+        - name: backend
+          image: satyazitmohapatra/tic_tac_toe_backend:latest
+          imagePullPolicy: Always
+          ports:
+            - name: http
+              containerPort: 3001
+              protocol: TCP
+          envFrom:
+            - configMapRef:
+                name: tictactoe-config
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "512Mi"
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 3001
+            initialDelaySeconds: 5
+            periodSeconds: 10
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 3001
+            initialDelaySeconds: 15
+            periodSeconds: 15
+            timeoutSeconds: 3
+            failureThreshold: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: tictactoe-backend
+  namespace: tic-tac-toe
+  labels:
+    app: tictactoe-backend
+    app.kubernetes.io/name: tictactoe-backend
+    app.kubernetes.io/component: backend
+    app.kubernetes.io/part-of: tic-tac-toe-platform
+spec:
+  type: ClusterIP
+  selector:
+    app: tictactoe-backend
+  ports:
+    - name: http
+      port: 3001
+      targetPort: 3001
+      protocol: TCP
